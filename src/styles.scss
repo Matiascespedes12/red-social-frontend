@@ -1,1 +1,83 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+html {
+  height: 100%;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+body {
+  color-scheme: light;
+  background-color: #f3f1ec;
+  color: #222;
+  font: var(--mat-sys-body-medium);
+  margin: 0;
+  min-height: 100%;
+}
+
+.pagina-auth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  box-sizing: border-box;
+}
+
+.marca {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 20px;
+}
+
+.tarjeta-auth {
+  width: 100%;
+  max-width: 420px;
+  background: #fff;
+  border: 1px solid #d9d5cc;
+  border-radius: 6px;
+  padding: 28px;
+  box-sizing: border-box;
+
+  h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 20px;
+  }
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .pie {
+    margin-top: 20px;
+    font-size: 14px;
+    color: #555;
+  }
+
+  .archivo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+
+  .error {
+    color: #b3261e;
+    font-size: 12px;
+    margin: 0 0 8px 4px;
+  }
+}

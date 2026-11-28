@@ -1,0 +1,30 @@
+<div class="pagina-auth">
+  <div class="marca">Red Social</div>
+  <div class="tarjeta-auth">
+    <h1>Iniciar sesión</h1>
+    <form [formGroup]="form" (ngSubmit)="ingresar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Correo o nombre de usuario</mat-label>
+        <input matInput formControlName="usuario" />
+        @if (form.controls.usuario.hasError('required')) {
+          <mat-error>El usuario es obligatorio</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput type="password" formControlName="password" />
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>La contraseña es obligatoria</mat-error>
+        } @else if (form.controls.password.hasError('minlength')) {
+          <mat-error>Mínimo 8 caracteres</mat-error>
+        } @else if (form.controls.password.hasError('pattern')) {
+          <mat-error>Debe tener una mayúscula y un número</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit">Ingresar</button>
+    </form>
+    <p class="pie">¿No tenés cuenta? <a routerLink="/registro">Registrate</a></p>
+  </div>
+</div>

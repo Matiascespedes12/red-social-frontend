@@ -1,0 +1,65 @@
+<div class="pagina-auth">
+  <div class="marca">Red Social</div>
+  <div class="tarjeta-auth">
+    <h1>Crear cuenta</h1>
+    <form [formGroup]="form" (ngSubmit)="registrar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput formControlName="nombre" />
+        <mat-error>El nombre es obligatorio</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Apellido</mat-label>
+        <input matInput formControlName="apellido" />
+        <mat-error>El apellido es obligatorio</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Correo</mat-label>
+        <input matInput type="email" formControlName="correo" />
+        <mat-error>Correo obligatorio y con formato válido</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de usuario</mat-label>
+        <input matInput formControlName="nombreUsuario" />
+        <mat-error>Obligatorio, mínimo 3 caracteres</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Contraseña</mat-label>
+        <input matInput type="password" formControlName="password" />
+        <mat-error>Mínimo 8 caracteres, una mayúscula y un número</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Repetir contraseña</mat-label>
+        <input matInput type="password" formControlName="repetirPassword" />
+        <mat-error>Repetí la contraseña</mat-error>
+      </mat-form-field>
+      @if (form.hasError('noCoinciden') && form.controls.repetirPassword.touched) {
+        <p class="error">Las contraseñas no coinciden</p>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha de nacimiento</mat-label>
+        <input matInput type="date" formControlName="fechaNacimiento" />
+        <mat-error>La fecha es obligatoria</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción breve</mat-label>
+        <textarea matInput rows="3" formControlName="descripcion"></textarea>
+      </mat-form-field>
+
+      <label class="archivo">
+        Imagen de perfil
+        <input type="file" accept="image/*" (change)="onFile($event)" />
+      </label>
+
+      <button mat-flat-button type="submit">Registrarme</button>
+    </form>
+    <p class="pie">¿Ya tenés cuenta? <a routerLink="/login">Ingresá</a></p>
+  </div>
+</div>

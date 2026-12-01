@@ -1,1 +1,11 @@
-<router-outlet></router-outlet>
+@if (auth.sesionActiva()) {
+  <mat-toolbar class="barra">
+    <span class="logo">Red Social</span>
+    <a mat-button routerLink="/publicaciones" routerLinkActive="activo">Publicaciones</a>
+    <a mat-button routerLink="/mi-perfil" routerLinkActive="activo">Mi perfil</a>
+    <span class="espacio"></span>
+    <span class="usuario">{{ auth.usuario?.nombreUsuario }}</span>
+    <button mat-stroked-button (click)="cerrarSesion()">Cerrar sesión</button>
+  </mat-toolbar>
+}
+<router-outlet />

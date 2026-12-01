@@ -1,0 +1,26 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+
+@Injectable({ providedIn: 'root' })
+export class UsuariosService {
+  private api = 'http://localhost:3000';
+
+  constructor(private http: HttpClient) {}
+
+  listar(offset: number, limit: number) {
+    const params = new HttpParams().set('offset', offset).set('limit', limit);
+    return this.http.get<{ items: any[]; total: number }>(`${this.api}/users`, { params });
+  }
+
+  crear(formData: FormData) {
+    return this.http.post<any>(`${this.api}/users`, formData);
+  }
+
+  baja(id: string) {
+    return this.http.patch<any>(`${this.api}/users/${id}/baja`, {});
+  }
+
+  alta(id: string) {
+    return this.http.patch<any>(`${this.api}/users/${id}/alta`, {});
+  }
+}

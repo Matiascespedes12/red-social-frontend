@@ -3,6 +3,9 @@
     <span class="logo">Red Social</span>
     <a mat-button routerLink="/publicaciones" routerLinkActive="activo">Publicaciones</a>
     <a mat-button routerLink="/mi-perfil" routerLinkActive="activo">Mi perfil</a>
+    @if (auth.esAdmin) {
+      <a mat-button routerLink="/admin" routerLinkActive="activo">Administración</a>
+    }
     <span class="espacio"></span>
     <span class="usuario">{{ auth.usuario?.nombreUsuario }}</span>
     <button mat-stroked-button (click)="cerrarSesion()">Cerrar sesión</button>

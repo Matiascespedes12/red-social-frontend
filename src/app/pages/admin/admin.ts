@@ -26,10 +26,10 @@ import { UsuariosService } from '../../services/usuarios';
           </div>
           <div class="fila">
             <input class="campo" type="date" [(ngModel)]="nuevo.fechaNacimiento" />
-            <select class="campo" [(ngModel)]="nuevo.perfil">
-              <option value="usuario">Usuario</option>
-              <option value="administrador">Administrador</option>
-            </select>
+            <div style="display:flex;gap:16px;align-items:center;margin:8px 0;width:100%;">
+              <label><input type="radio" name="perfil" value="usuario" [(ngModel)]="nuevo.perfil" /> Usuario</label>
+              <label><input type="radio" name="perfil" value="administrador" [(ngModel)]="nuevo.perfil" /> Administrador</label>
+            </div>
           </div>
           <div class="fila">
             <input class="campo" type="password" placeholder="Contraseña" [(ngModel)]="nuevo.password" />

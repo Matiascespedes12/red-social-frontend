@@ -17,10 +17,14 @@ export class UsuariosService {
   }
 
   baja(id: string) {
-    return this.http.patch<any>(`${this.api}/users/${id}/baja`, {});
+    return this.http.delete<any>(`${this.api}/users/${id}`);
   }
 
   alta(id: string) {
-    return this.http.patch<any>(`${this.api}/users/${id}/alta`, {});
+    return this.http.post<any>(`${this.api}/users/${id}/alta`, {});
+  }
+
+  perfil(id: string) {
+    return this.http.get<any>(`${this.api}/perfil/${id}`);
   }
 }

@@ -1,7 +1,17 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+  ViewChild,
+} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
@@ -9,7 +19,14 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatSnackBarModule, PublicacionCard],
+  imports: [
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatProgressSpinnerModule,
+    MatSnackBarModule,
+    PublicacionCard,
+  ],
   template: `
     <div class="contenedor">
       <mat-card class="nueva">
@@ -27,7 +44,7 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
       <div class="barra">
         <label>
           Ordenar por:
-          <select [(ngModel)]="orden" (change)="cambiarOrden()">
+          <select [(ngModel)]="orden" (change)="reiniciar()">
             <option value="fecha">Más recientes</option>
             <option value="meGusta">Más me gusta</option>
           </select>
@@ -40,14 +57,16 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
           (alternarMeGusta)="alternarMeGusta($event)"
           (eliminar)="eliminar($event)"
         />
-      } @empty {
-        <p class="vacio">Todavía no hay publicaciones.</p>
       }
 
-      <div class="paginacion">
-        <button mat-button [disabled]="pagina() === 0" (click)="irA(pagina() - 1)">Anterior</button>
-        <span>Página {{ pagina() + 1 }} de {{ totalPaginas() }}</span>
-        <button mat-button [disabled]="pagina() + 1 >= totalPaginas()" (click)="irA(pagina() + 1)">Siguiente</button>
+      <div #centinela class="centinela">
+        @if (cargando()) {
+          <mat-spinner diameter="32"></mat-spinner>
+        } @else if (items().length === 0) {
+          <p class="aviso">Todavía no hay publicaciones.</p>
+        } @else if (!hayMas()) {
+          <p class="aviso">No hay más publicaciones.</p>
+        }
       </div>
     </div>
   `,
@@ -56,18 +75,22 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
     .nueva { margin-bottom: 24px; }
     .campo { display: block; width: 100%; box-sizing: border-box; margin: 8px 0; padding: 10px; font: inherit; }
     .barra { margin-bottom: 16px; }
-    .paginacion { display: flex; justify-content: center; align-items: center; gap: 16px; margin: 16px 0 40px; }
-    .vacio { text-align: center; opacity: 0.7; }
+    .centinela { min-height: 60px; display: flex; align-items: center; justify-content: center; margin-bottom: 40px; }
+    .aviso { opacity: 0.7; }
   `,
 })
-export class Publicaciones implements OnInit {
+export class Publicaciones implements OnInit, AfterViewInit, OnDestroy {
   private servicio = inject(PublicacionesService);
   private auth = inject(AuthService);
   private snack = inject(MatSnackBar);
 
+  @ViewChild('centinela', { static: true }) centinela!: ElementRef<HTMLElement>;
+  private observer?: IntersectionObserver;
+  private generacion = 0;
+
   items = signal<any[]>([]);
   total = signal(0);
-  pagina = signal(0);
+  cargando = signal(false);
   limite = 5;
   orden = 'fecha';
 
@@ -75,31 +98,64 @@ export class Publicaciones implements OnInit {
   mensaje = '';
   archivo: File | null = null;
 
-  totalPaginas() {
-    return Math.max(1, Math.ceil(this.total() / this.limite));
+  hayMas() {
+    return this.items().length < this.total();
   }
 
   ngOnInit() {
-    this.cargar();
+    this.cargarMas();
   }
 
-  cargar() {
-    this.servicio.listar(this.orden, this.pagina() * this.limite, this.limite).subscribe({
-      next: (res) => {
-        this.items.set(res.items);
-        this.total.set(res.total);
+  ngAfterViewInit() {
+    this.observer = new IntersectionObserver(
+      (entradas) => {
+        if (entradas[0].isIntersecting) this.cargarMas();
       },
-      error: (e) => this.aviso(e.error?.message ?? 'No se pudieron cargar las publicaciones'),
+      { rootMargin: '200px' },
+    );
+    this.observer.observe(this.centinela.nativeElement);
+  }
+
+  ngOnDestroy() {
+    this.observer?.disconnect();
+  }
+
+  private revisar() {
+    setTimeout(() => {
+      const el = this.centinela?.nativeElement;
+      if (!el || !this.observer) return;
+      this.observer.unobserve(el);
+      this.observer.observe(el);
     });
   }
 
-  irA(pagina: number) {
-    this.pagina.set(pagina);
-    this.cargar();
+  cargarMas() {
+    if (this.cargando()) return;
+    if (this.items().length > 0 && !this.hayMas()) return;
+    const gen = this.generacion;
+    this.cargando.set(true);
+    this.servicio.listar(this.orden, this.items().length, this.limite).subscribe({
+      next: (res) => {
+        if (gen !== this.generacion) return;
+        this.items.update((lista) => [...lista, ...res.items]);
+        this.total.set(res.total);
+        this.cargando.set(false);
+        if (this.hayMas()) this.revisar();
+      },
+      error: (e) => {
+        if (gen !== this.generacion) return;
+        this.cargando.set(false);
+        this.aviso(e.error?.message ?? 'No se pudieron cargar las publicaciones');
+      },
+    });
   }
 
-  cambiarOrden() {
-    this.irA(0);
+  reiniciar() {
+    this.generacion++;
+    this.cargando.set(false);
+    this.items.set([]);
+    this.total.set(0);
+    this.cargarMas();
   }
 
   elegirArchivo(evento: Event) {
@@ -122,7 +178,7 @@ export class Publicaciones implements OnInit {
         this.mensaje = '';
         this.archivo = null;
         this.aviso('Publicación creada');
-        this.irA(0);
+        this.reiniciar();
       },
       error: (e) => this.aviso(e.error?.message ?? 'No se pudo crear la publicación'),
     });
@@ -151,9 +207,10 @@ export class Publicaciones implements OnInit {
   eliminar(pub: any) {
     this.servicio.eliminar(pub._id).subscribe({
       next: () => {
+        this.items.update((lista) => lista.filter((p) => p._id !== pub._id));
+        this.total.update((t) => t - 1);
         this.aviso('Publicación eliminada');
-        const quedaVacia = this.items().length === 1 && this.pagina() > 0;
-        this.irA(quedaVacia ? this.pagina() - 1 : this.pagina());
+        if (this.hayMas()) this.revisar();
       },
       error: (e) => this.aviso(e.error?.message ?? 'No se pudo eliminar'),
     });

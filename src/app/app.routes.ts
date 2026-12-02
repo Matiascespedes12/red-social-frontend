@@ -7,6 +7,7 @@ import { PublicacionDetalle } from './pages/publicacion/publicacion';
 import { MiPerfil } from './pages/mi-perfil/mi-perfil';
 import { PerfilUsuario } from './pages/perfil-usuario/perfil-usuario';
 import { Admin } from './pages/admin/admin';
+import { Estadisticas } from './pages/estadisticas/estadisticas';
 import { authGuard } from './guards/auth-guard';
 import { adminGuard } from './guards/admin-guard';
 
@@ -19,5 +20,6 @@ export const routes: Routes = [
   { path: 'mi-perfil', component: MiPerfil, canActivate: [authGuard] },
   { path: 'perfil/:id', component: PerfilUsuario, canActivate: [authGuard] },
   { path: 'admin', component: Admin, canActivate: [authGuard, adminGuard] },
+  { path: 'admin/estadisticas', component: Estadisticas, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: '' },
 ];

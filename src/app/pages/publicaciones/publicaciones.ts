@@ -16,6 +16,8 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
+import { AutoFocusDirective } from '../../directives/auto-focus';
+import { CapitalizarDirective } from '../../directives/capitalizar';
 
 @Component({
   selector: 'app-publicaciones',
@@ -26,13 +28,15 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
     MatProgressSpinnerModule,
     MatSnackBarModule,
     PublicacionCard,
+    AutoFocusDirective,
+    CapitalizarDirective,
   ],
   template: `
     <div class="contenedor">
       <mat-card class="nueva">
         <mat-card-header><mat-card-title>Nueva publicación</mat-card-title></mat-card-header>
         <mat-card-content>
-          <input class="campo" placeholder="Título" [(ngModel)]="titulo" />
+          <input appAutoFocus appCapitalizar class="campo" placeholder="Título" [(ngModel)]="titulo" />
           <textarea class="campo" rows="3" placeholder="Mensaje" [(ngModel)]="mensaje"></textarea>
           <input type="file" accept="image/*" (change)="elegirArchivo($event)" />
         </mat-card-content>

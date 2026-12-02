@@ -5,18 +5,31 @@ import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
+import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo';
+import { RecortarPipe } from '../../pipes/recortar';
+import { InicialesPipe } from '../../pipes/iniciales';
+import { ResaltarDirective } from '../../directives/resaltar';
 
 @Component({
   selector: 'app-publicacion-card',
-  imports: [DatePipe, RouterLink, MatCardModule, MatButtonModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatCardModule,
+    MatButtonModule,
+    TiempoRelativoPipe,
+    RecortarPipe,
+    InicialesPipe,
+    ResaltarDirective,
+  ],
   template: `
-    <mat-card class="card">
+    <mat-card class="card" appResaltar>
       <mat-card-header>
         <a mat-card-avatar class="avatar" [routerLink]="perfilLink()">
           @if (foto()) {
             <img [src]="foto()" alt="Foto de perfil" />
           } @else {
-            <span>{{ inicial() }}</span>
+            <span>{{ publicacion().usuario?.nombreUsuario | iniciales }}</span>
           }
         </a>
         <mat-card-title>
@@ -24,7 +37,10 @@ import { PublicacionesService } from '../../services/publicaciones';
         </mat-card-title>
         <mat-card-subtitle>
           <a class="autor" [routerLink]="perfilLink()">{{ publicacion().usuario?.nombreUsuario }}</a>
-          · {{ publicacion().createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          ·
+          <span [title]="publicacion().createdAt | date: 'dd/MM/yyyy HH:mm'">{{
+            publicacion().createdAt | tiempoRelativo
+          }}</span>
         </mat-card-subtitle>
       </mat-card-header>
 
@@ -33,7 +49,7 @@ import { PublicacionesService } from '../../services/publicaciones';
       }
 
       <mat-card-content>
-        <p>{{ publicacion().mensaje }}</p>
+        <p>{{ publicacion().mensaje | recortar: 280 }}</p>
       </mat-card-content>
 
       <mat-card-actions>
@@ -50,7 +66,7 @@ import { PublicacionesService } from '../../services/publicaciones';
     </mat-card>
   `,
   styles: `
-    .card { margin-bottom: 16px; }
+    .card { margin-bottom: 16px; transition: background-color 0.2s; }
     img[mat-card-image] { max-height: 360px; object-fit: cover; }
     .titulo, .autor { color: inherit; text-decoration: none; }
     .autor { font-weight: 600; }
@@ -69,7 +85,6 @@ export class PublicacionCard {
 
   urlImagen = computed(() => this.servicio.urlImagen(this.publicacion().imagen));
   foto = computed(() => this.servicio.urlImagen(this.publicacion().usuario?.imagenPerfil));
-  inicial = computed(() => (this.publicacion().usuario?.nombreUsuario ?? '?')[0]?.toUpperCase());
 
   perfilLink = computed(() => {
     const id = this.publicacion().usuario?._id;

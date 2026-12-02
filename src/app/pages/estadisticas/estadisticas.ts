@@ -19,7 +19,7 @@ interface Definicion {
   imports: [FormsModule, RouterLink, MatButtonModule, MatCardModule, MatSnackBarModule, Grafico],
   template: `
     <div class="contenedor">
-      <a mat-button routerLink="/admin">← Volver a administración</a>
+      <a mat-button routerLink="/dashboard/usuarios">← Volver a administración</a>
       <h2>Estadísticas</h2>
 
       <mat-card class="filtros">

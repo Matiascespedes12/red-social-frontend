@@ -4,8 +4,8 @@
     <a mat-button routerLink="/publicaciones" routerLinkActive="activo">Publicaciones</a>
     <a mat-button routerLink="/mi-perfil" routerLinkActive="activo">Mi perfil</a>
     @if (auth.esAdmin) {
-      <a mat-button routerLink="/admin" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Administración</a>
-      <a mat-button routerLink="/admin/estadisticas" routerLinkActive="activo">Estadísticas</a>
+      <a mat-button routerLink="/dashboard/usuarios" routerLinkActive="activo">Usuarios</a>
+      <a mat-button routerLink="/dashboard/estadisticas" routerLinkActive="activo">Estadísticas</a>
     }
     <span class="espacio"></span>
     <span class="usuario">{{ auth.usuario?.nombreUsuario }}</span>

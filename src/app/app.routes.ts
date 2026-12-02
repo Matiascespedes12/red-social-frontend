@@ -19,7 +19,7 @@ export const routes: Routes = [
   { path: 'publicaciones/:id', component: PublicacionDetalle, canActivate: [authGuard] },
   { path: 'mi-perfil', component: MiPerfil, canActivate: [authGuard] },
   { path: 'perfil/:id', component: PerfilUsuario, canActivate: [authGuard] },
-  { path: 'admin', component: Admin, canActivate: [authGuard, adminGuard] },
-  { path: 'admin/estadisticas', component: Estadisticas, canActivate: [authGuard, adminGuard] },
+  { path: 'dashboard/usuarios', component: Admin, canActivate: [authGuard, adminGuard] },
+  { path: 'dashboard/estadisticas', component: Estadisticas, canActivate: [authGuard, adminGuard] },
   { path: '**', redirectTo: '' },
 ];

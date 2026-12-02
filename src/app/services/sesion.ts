@@ -4,8 +4,8 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AuthService } from './auth';
 import { SesionDialog } from '../components/sesion-dialog/sesion-dialog';
 
-const AVISO_MS = 10 * 60 * 1000;
-const VENCE_MS = 15 * 60 * 1000;
+const AVISO_MS = 2 * 60 * 1000;
+const VENCE_MS = 3 * 60 * 1000;
 
 @Injectable({ providedIn: 'root' })
 export class SesionService {

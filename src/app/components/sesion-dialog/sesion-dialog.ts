@@ -8,7 +8,7 @@ import { MatButtonModule } from '@angular/material/button';
   template: `
     <h2 mat-dialog-title>Tu sesión está por vencer</h2>
     <mat-dialog-content>
-      Quedan 5 minutos de sesión. ¿Querés extenderla?
+      Queda 1 minuto de sesión. ¿Querés extenderla?
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button [mat-dialog-close]="false">No, gracias</button>

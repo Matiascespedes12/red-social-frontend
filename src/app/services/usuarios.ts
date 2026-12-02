@@ -1,9 +1,10 @@
+import { API_URL } from '../config';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 
 @Injectable({ providedIn: 'root' })
 export class UsuariosService {
-  private api = 'http://localhost:3000';
+  private api = API_URL;
 
   constructor(private http: HttpClient) {}
 

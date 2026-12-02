@@ -1,10 +1,11 @@
+import { API_URL } from '../config';
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { tap } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  private api = 'http://localhost:3000';
+  private api = API_URL;
 
   sesionActiva = signal(!!localStorage.getItem('token'));
 

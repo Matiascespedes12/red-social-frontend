@@ -2,13 +2,13 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { AuthService } from '../../services/auth';
 import { UsuariosService } from '../../services/usuarios';
 
 @Component({
   selector: 'app-admin',
-  imports: [FormsModule, MatButtonModule, MatCardModule, MatSnackBarModule],
+  imports: [FormsModule, MatButtonModule, MatCardModule],
   template: `
     <div class="contenedor">
       <h2>Panel de administración</h2>
@@ -91,7 +91,7 @@ import { UsuariosService } from '../../services/usuarios';
 export class Admin implements OnInit {
   auth = inject(AuthService);
   private servicio = inject(UsuariosService);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
 
   usuarios = signal<any[]>([]);
   total = signal(0);
@@ -173,6 +173,6 @@ export class Admin implements OnInit {
   }
 
   private aviso(texto: string) {
-    this.snack.open(texto, 'Cerrar', { duration: 4000 });
+    this.dialogo.avisar(texto);
   }
 }

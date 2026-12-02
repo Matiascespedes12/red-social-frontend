@@ -6,7 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
 import { UsuariosService } from '../../services/usuarios';
@@ -23,7 +23,6 @@ import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSnackBarModule,
     PublicacionCard,
     TiempoRelativoPipe,
   ],
@@ -159,7 +158,7 @@ export class MiPerfil implements OnInit {
   private auth = inject(AuthService);
   private servicio = inject(PublicacionesService);
   private usuarios = inject(UsuariosService);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
   private fb = inject(FormBuilder);
 
   usuario = signal<any>(this.auth.usuario);
@@ -276,6 +275,6 @@ export class MiPerfil implements OnInit {
   }
 
   private aviso(texto: string) {
-    this.snack.open(texto, 'Cerrar', { duration: 4000 });
+    this.dialogo.avisar(texto);
   }
 }

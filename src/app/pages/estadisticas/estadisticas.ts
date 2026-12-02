@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { EstadisticasService, Punto } from '../../services/estadisticas';
 import { Grafico } from '../../components/grafico/grafico';
 
@@ -16,7 +16,7 @@ interface Definicion {
 
 @Component({
   selector: 'app-estadisticas',
-  imports: [FormsModule, RouterLink, MatButtonModule, MatCardModule, MatSnackBarModule, Grafico],
+  imports: [FormsModule, RouterLink, MatButtonModule, MatCardModule, Grafico],
   template: `
     <div class="contenedor">
       <a mat-button routerLink="/dashboard/usuarios">← Volver a administración</a>
@@ -55,7 +55,7 @@ interface Definicion {
 })
 export class Estadisticas implements OnInit {
   private servicio = inject(EstadisticasService);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
 
   definiciones: Definicion[] = [
     { clave: 'publicaciones-por-usuario', titulo: 'Publicaciones por usuario', tipo: 'pie' },
@@ -77,16 +77,14 @@ export class Estadisticas implements OnInit {
 
   cargar() {
     if (this.desde && this.hasta && this.desde > this.hasta) {
-      this.snack.open('La fecha "Desde" no puede ser posterior a "Hasta"', 'Cerrar', { duration: 4000 });
+      this.dialogo.avisar('La fecha "Desde" no puede ser posterior a "Hasta"');
       return;
     }
     for (const def of this.definiciones) {
       this.servicio.obtener(def.clave, this.desde, this.hasta).subscribe({
         next: (puntos) => this.datos.update((d) => ({ ...d, [def.clave]: puntos })),
         error: (e) =>
-          this.snack.open(e.error?.message ?? `No se pudo cargar "${def.titulo}"`, 'Cerrar', {
-            duration: 4000,
-          }),
+          this.dialogo.avisar(e.error?.message ?? `No se pudo cargar "${def.titulo}"`),
       });
     }
   }

@@ -3,7 +3,7 @@ import { DatePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
 import { UsuariosService } from '../../services/usuarios';
@@ -11,7 +11,7 @@ import { PublicacionCard } from '../../components/publicacion-card/publicacion-c
 
 @Component({
   selector: 'app-perfil-usuario',
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatSnackBarModule, PublicacionCard],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, PublicacionCard],
   template: `
     <div class="contenedor">
       <a mat-button routerLink="/publicaciones">← Volver</a>
@@ -68,7 +68,7 @@ export class PerfilUsuario implements OnInit {
   private usuarios = inject(UsuariosService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
 
   usuario = signal<any>(null);
   items = signal<any[]>([]);
@@ -133,6 +133,6 @@ export class PerfilUsuario implements OnInit {
   }
 
   private aviso(texto: string) {
-    this.snack.open(texto, 'Cerrar', { duration: 4000 });
+    this.dialogo.avisar(texto);
   }
 }

@@ -4,14 +4,14 @@ import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 
 @Component({
   selector: 'app-publicacion-detalle',
-  imports: [FormsModule, DatePipe, RouterLink, MatButtonModule, MatCardModule, MatSnackBarModule, PublicacionCard],
+  imports: [FormsModule, DatePipe, RouterLink, MatButtonModule, MatCardModule, PublicacionCard],
   template: `
     <div class="contenedor">
       <a mat-button routerLink="/publicaciones">← Volver</a>
@@ -76,7 +76,7 @@ export class PublicacionDetalle implements OnInit {
   private servicio = inject(PublicacionesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
 
   private id = '';
   private limite = 5;
@@ -172,6 +172,6 @@ export class PublicacionDetalle implements OnInit {
   }
 
   private aviso(texto: string) {
-    this.snack.open(texto, 'Cerrar', { duration: 4000 });
+    this.dialogo.avisar(texto);
   }
 }

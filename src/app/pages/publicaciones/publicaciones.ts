@@ -12,7 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DialogoService } from '../../services/dialogo';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
@@ -26,7 +26,6 @@ import { CapitalizarDirective } from '../../directives/capitalizar';
     MatButtonModule,
     MatCardModule,
     MatProgressSpinnerModule,
-    MatSnackBarModule,
     PublicacionCard,
     AutoFocusDirective,
     CapitalizarDirective,
@@ -86,7 +85,7 @@ import { CapitalizarDirective } from '../../directives/capitalizar';
 export class Publicaciones implements OnInit, AfterViewInit, OnDestroy {
   private servicio = inject(PublicacionesService);
   private auth = inject(AuthService);
-  private snack = inject(MatSnackBar);
+  private dialogo = inject(DialogoService);
 
   @ViewChild('centinela', { static: true }) centinela!: ElementRef<HTMLElement>;
   private observer?: IntersectionObserver;
@@ -221,6 +220,6 @@ export class Publicaciones implements OnInit, AfterViewInit, OnDestroy {
   }
 
   private aviso(texto: string) {
-    this.snack.open(texto, 'Cerrar', { duration: 4000 });
+    this.dialogo.avisar(texto);
   }
 }

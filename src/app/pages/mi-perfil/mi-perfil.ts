@@ -1,37 +1,102 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '../../services/auth';
 import { PublicacionesService } from '../../services/publicaciones';
+import { UsuariosService } from '../../services/usuarios';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo';
 
 @Component({
   selector: 'app-mi-perfil',
-  imports: [DatePipe, RouterLink, MatCardModule, MatSnackBarModule, PublicacionCard, TiempoRelativoPipe],
+  imports: [
+    DatePipe,
+    RouterLink,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSnackBarModule,
+    PublicacionCard,
+    TiempoRelativoPipe,
+  ],
   template: `
     <div class="contenedor">
       <mat-card class="perfil">
         <div class="cabecera">
-          @if (foto) {
-            <img class="foto" [src]="foto" alt="Foto de perfil" />
+          @if (foto()) {
+            <img class="foto" [src]="foto()" alt="Foto de perfil" />
           } @else {
-            <div class="foto sin-foto">{{ usuario?.nombre?.[0] }}</div>
+            <div class="foto sin-foto">{{ usuario()?.nombre?.[0] }}</div>
           }
-          <div>
-            <h2>{{ usuario?.nombre }} {{ usuario?.apellido }}</h2>
-            <p class="alias">@{{ usuario?.nombreUsuario }} · {{ usuario?.perfil }}</p>
+          <div class="titulo">
+            <h2>{{ usuario()?.nombre }} {{ usuario()?.apellido }}</h2>
+            <p class="alias">@{{ usuario()?.nombreUsuario }} · {{ usuario()?.perfil }}</p>
           </div>
-        </div>
-        <mat-card-content>
-          <p><strong>Correo:</strong> {{ usuario?.correo }}</p>
-          <p><strong>Fecha de nacimiento:</strong> {{ usuario?.fechaNacimiento | date: 'dd/MM/yyyy' }}</p>
-          @if (usuario?.descripcion) {
-            <p><strong>Descripción:</strong> {{ usuario?.descripcion }}</p>
+          @if (!editando()) {
+            <button mat-stroked-button type="button" (click)="abrirEdicion()">Editar perfil</button>
           }
-        </mat-card-content>
+        </div>
+
+        @if (editando()) {
+          <form class="formulario" [formGroup]="form" (ngSubmit)="guardar()">
+            <mat-form-field appearance="outline">
+              <mat-label>Nombre</mat-label>
+              <input matInput formControlName="nombre" />
+              @if (form.controls.nombre.hasError('required')) {
+                <mat-error>El nombre es obligatorio</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Apellido</mat-label>
+              <input matInput formControlName="apellido" />
+              @if (form.controls.apellido.hasError('required')) {
+                <mat-error>El apellido es obligatorio</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Fecha de nacimiento</mat-label>
+              <input matInput type="date" formControlName="fechaNacimiento" />
+              @if (form.controls.fechaNacimiento.hasError('required')) {
+                <mat-error>La fecha es obligatoria</mat-error>
+              }
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Descripción</mat-label>
+              <textarea matInput rows="3" formControlName="descripcion"></textarea>
+            </mat-form-field>
+
+            <label class="archivo">
+              Nueva foto de perfil (opcional)
+              <input type="file" accept="image/*" (change)="elegirFoto($event)" />
+            </label>
+
+            <div class="botones">
+              <button mat-flat-button type="submit" [disabled]="form.invalid || guardando()">
+                Guardar cambios
+              </button>
+              <button mat-button type="button" (click)="cancelar()">Cancelar</button>
+            </div>
+          </form>
+        } @else {
+          <mat-card-content>
+            <p><strong>Correo:</strong> {{ usuario()?.correo }}</p>
+            <p><strong>Fecha de nacimiento:</strong> {{ usuario()?.fechaNacimiento | date: 'dd/MM/yyyy' }}</p>
+            @if (usuario()?.descripcion) {
+              <p><strong>Descripción:</strong> {{ usuario()?.descripcion }}</p>
+            }
+          </mat-card-content>
+        }
       </mat-card>
 
       <h3>Mis últimas publicaciones</h3>
@@ -73,10 +138,14 @@ import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo';
     .contenedor { max-width: 680px; margin: 24px auto; padding: 0 16px 40px; }
     .perfil { padding: 16px; margin-bottom: 24px; }
     .cabecera { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+    .titulo { flex: 1; }
     .foto { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; }
     .sin-foto { display: flex; align-items: center; justify-content: center; background: #0b5ec2; color: #fff; font-size: 36px; }
     h2 { margin: 0; }
     .alias { margin: 4px 0 0; opacity: 0.7; }
+    .formulario { display: flex; flex-direction: column; gap: 4px; margin-top: 16px; }
+    .archivo { display: flex; flex-direction: column; gap: 6px; font-size: 14px; margin-bottom: 12px; }
+    .botones { display: flex; gap: 8px; }
     .vacio { opacity: 0.7; }
     .comentarios { margin: -8px 0 28px; padding: 12px 16px; border-left: 3px solid #0b5ec2; background: rgba(11, 94, 194, 0.05); }
     .comentarios h4 { margin: 0 0 8px; }
@@ -89,19 +158,79 @@ import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo';
 export class MiPerfil implements OnInit {
   private auth = inject(AuthService);
   private servicio = inject(PublicacionesService);
+  private usuarios = inject(UsuariosService);
   private snack = inject(MatSnackBar);
+  private fb = inject(FormBuilder);
 
-  usuario = this.auth.usuario;
-  foto = this.servicio.urlImagen(this.auth.usuario?.imagenPerfil);
+  usuario = signal<any>(this.auth.usuario);
+  foto = signal<string | null>(this.servicio.urlImagen(this.auth.usuario?.imagenPerfil));
   items = signal<any[]>([]);
   comentarios = signal<Record<string, { items: any[]; total: number }>>({});
+  editando = signal(false);
+  guardando = signal(false);
+  private archivo: File | null = null;
+
+  form = this.fb.nonNullable.group({
+    nombre: ['', Validators.required],
+    apellido: ['', Validators.required],
+    fechaNacimiento: ['', Validators.required],
+    descripcion: [''],
+  });
 
   ngOnInit() {
     this.cargar();
   }
 
+  abrirEdicion() {
+    const u = this.usuario();
+    this.form.setValue({
+      nombre: u.nombre ?? '',
+      apellido: u.apellido ?? '',
+      fechaNacimiento: u.fechaNacimiento ? String(u.fechaNacimiento).slice(0, 10) : '',
+      descripcion: u.descripcion ?? '',
+    });
+    this.archivo = null;
+    this.editando.set(true);
+  }
+
+  cancelar() {
+    this.editando.set(false);
+  }
+
+  elegirFoto(evento: Event) {
+    const input = evento.target as HTMLInputElement;
+    this.archivo = input.files?.[0] ?? null;
+  }
+
+  guardar() {
+    if (this.form.invalid) return;
+    const valores = this.form.getRawValue();
+    const datos = new FormData();
+    datos.append('nombre', valores.nombre);
+    datos.append('apellido', valores.apellido);
+    datos.append('fechaNacimiento', valores.fechaNacimiento);
+    datos.append('descripcion', valores.descripcion);
+    if (this.archivo) datos.append('imagen', this.archivo);
+
+    this.guardando.set(true);
+    this.usuarios.editarPerfil(datos).subscribe({
+      next: (res) => {
+        this.auth.actualizarUsuarioLocal(res);
+        this.usuario.set(this.auth.usuario);
+        this.foto.set(this.servicio.urlImagen(this.auth.usuario?.imagenPerfil));
+        this.guardando.set(false);
+        this.editando.set(false);
+        this.aviso('Perfil actualizado');
+      },
+      error: (e) => {
+        this.guardando.set(false);
+        this.aviso(e.error?.message ?? 'No se pudo actualizar el perfil');
+      },
+    });
+  }
+
   cargar() {
-    this.servicio.listar('fecha', 0, 3, this.usuario._id).subscribe({
+    this.servicio.listar('fecha', 0, 3, this.usuario()._id).subscribe({
       next: (res) => {
         this.items.set(res.items);
         this.comentarios.set({});
@@ -119,7 +248,7 @@ export class MiPerfil implements OnInit {
   }
 
   alternarMeGusta(pub: any) {
-    const leGusta = (pub.meGusta ?? []).some((m: any) => m.usuario === this.usuario._id);
+    const leGusta = (pub.meGusta ?? []).some((m: any) => m.usuario === this.usuario()._id);
     const llamada = leGusta
       ? this.servicio.quitarMeGusta(pub._id)
       : this.servicio.darMeGusta(pub._id);

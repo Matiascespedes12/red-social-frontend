@@ -28,4 +28,8 @@ export class UsuariosService {
   perfil(id: string) {
     return this.http.get<any>(`${this.api}/perfil/${id}`);
   }
+
+  editarPerfil(formData: FormData) {
+    return this.http.patch<any>(`${this.api}/perfil/me`, formData);
+  }
 }

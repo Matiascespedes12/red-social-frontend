@@ -43,6 +43,11 @@ export class AuthService {
     this.sesionActiva.set(true);
   }
 
+  actualizarUsuarioLocal(datos: any) {
+    const actual = this.usuario ?? {};
+    localStorage.setItem('usuario', JSON.stringify({ ...actual, ...datos }));
+  }
+
   get token(): string | null {
     return localStorage.getItem('token');
   }

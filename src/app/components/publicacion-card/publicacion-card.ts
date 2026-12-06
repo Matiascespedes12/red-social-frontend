@@ -88,6 +88,9 @@ import { ResaltarDirective } from '../../directives/resaltar';
     </mat-card>
   `,
   styles: `
+    .card { overflow: hidden; }
+    mat-card-title, mat-card-subtitle, mat-card-content p { overflow-wrap: anywhere; word-break: break-word; }
+    mat-card-header .mat-mdc-card-header-text { min-width: 0; }
     .card { margin-bottom: 16px; transition: background-color 0.2s; }
     img[mat-card-image] { max-height: 360px; object-fit: cover; }
     .titulo, .autor { color: inherit; text-decoration: none; }

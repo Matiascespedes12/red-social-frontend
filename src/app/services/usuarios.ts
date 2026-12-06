@@ -29,6 +29,12 @@ export class UsuariosService {
     return this.http.get<any>(`${this.api}/perfil/${id}`);
   }
 
+  paraCompartir(buscar?: string) {
+    let params = new HttpParams();
+    if (buscar?.trim()) params = params.set('buscar', buscar.trim());
+    return this.http.get<any[]>(`${this.api}/perfil`, { params });
+  }
+
   editarPerfil(formData: FormData) {
     return this.http.patch<any>(`${this.api}/perfil/me`, formData);
   }

@@ -53,6 +53,28 @@ export class PublicacionesService {
     return this.http.put<any>(`${this.api}/publicaciones/comentarios/${comentarioId}`, { mensaje });
   }
 
+  guardar(id: string) {
+    return this.http.post<any>(`${this.api}/publicaciones/${id}/guardar`, {});
+  }
+
+  quitarGuardado(id: string) {
+    return this.http.post<any>(`${this.api}/publicaciones/${id}/quitar-guardado`, {});
+  }
+
+  compartir(id: string, usuarioId: string) {
+    return this.http.post<any>(`${this.api}/publicaciones/${id}/compartir`, { usuarioId });
+  }
+
+  listarGuardadas(offset: number, limit: number) {
+    const params = new HttpParams().set('offset', offset).set('limit', limit);
+    return this.http.get<{ items: any[]; total: number }>(`${this.api}/publicaciones/guardadas`, { params });
+  }
+
+  listarCompartidas(offset: number, limit: number) {
+    const params = new HttpParams().set('offset', offset).set('limit', limit);
+    return this.http.get<{ items: any[]; total: number }>(`${this.api}/publicaciones/compartidas`, { params });
+  }
+
   urlImagen(ruta?: string) {
     return ruta ? (ruta.startsWith('http') ? ruta : `${this.api}${ruta}`) : '';
   }

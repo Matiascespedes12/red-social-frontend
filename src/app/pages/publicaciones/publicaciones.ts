@@ -50,6 +50,8 @@ import { CapitalizarDirective } from '../../directives/capitalizar';
           <select [(ngModel)]="orden" (change)="reiniciar()">
             <option value="fecha">Más recientes</option>
             <option value="meGusta">Más me gusta</option>
+            <option value="guardados">Más guardadas</option>
+            <option value="compartidos">Más compartidas</option>
           </select>
         </label>
       </div>

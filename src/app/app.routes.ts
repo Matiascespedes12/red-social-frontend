@@ -47,5 +47,15 @@ export const routes: Routes = [
       import('./pages/estadisticas/estadisticas').then((m) => m.Estadisticas),
     canActivate: [authGuard, adminGuard],
   },
+  {
+    path: 'guardados',
+    loadComponent: () => import('./pages/guardados/guardados').then((m) => m.Guardados),
+    canActivate: [authGuard],
+  },
+  {
+    path: 'compartidos',
+    loadComponent: () => import('./pages/compartidos/compartidos').then((m) => m.Compartidos),
+    canActivate: [authGuard],
+  },
   { path: '**', redirectTo: '' },
 ];

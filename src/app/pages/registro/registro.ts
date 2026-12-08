@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { noVacio, sinEspacios } from '../../validators/sin-espacios';
 import { Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -32,10 +33,10 @@ export class Registro {
   ) {
     this.form = this.fb.group(
       {
-        nombre: ['', Validators.required],
-        apellido: ['', Validators.required],
+        nombre: ['', [Validators.required, noVacio]],
+        apellido: ['', [Validators.required, noVacio]],
         correo: ['', [Validators.required, Validators.email]],
-        nombreUsuario: ['', [Validators.required, Validators.minLength(3)]],
+        nombreUsuario: ['', [Validators.required, Validators.minLength(3), sinEspacios]],
         password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Z])(?=.*\d).+$/)]],
         repetirPassword: ['', Validators.required],
         fechaNacimiento: ['', Validators.required],

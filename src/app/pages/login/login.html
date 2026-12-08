@@ -7,7 +7,7 @@
         <mat-label>Correo o nombre de usuario</mat-label>
         <input matInput formControlName="usuario" />
         @if (form.controls.usuario.hasError('required')) {
-          <mat-error>El usuario es obligatorio</mat-error>
+          <mat-error>El usuario es obligatorio y no puede estar en blanco</mat-error>
         }
       </mat-form-field>
 

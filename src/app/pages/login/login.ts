@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { noVacio } from '../../validators/sin-espacios';
 import { Router, RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -25,7 +26,7 @@ export class Login {
     private dialog: MatDialog,
   ) {
     this.form = this.fb.group({
-      usuario: ['', Validators.required],
+      usuario: ['', [Validators.required, noVacio]],
       password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[A-Z])(?=.*\d).+$/)]],
     });
   }

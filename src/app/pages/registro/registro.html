@@ -6,13 +6,13 @@
       <mat-form-field appearance="outline">
         <mat-label>Nombre</mat-label>
         <input matInput formControlName="nombre" />
-        <mat-error>El nombre es obligatorio</mat-error>
+        <mat-error>El nombre es obligatorio y no puede estar en blanco</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Apellido</mat-label>
         <input matInput formControlName="apellido" />
-        <mat-error>El apellido es obligatorio</mat-error>
+        <mat-error>El apellido es obligatorio y no puede estar en blanco</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
@@ -24,7 +24,7 @@
       <mat-form-field appearance="outline">
         <mat-label>Nombre de usuario</mat-label>
         <input matInput formControlName="nombreUsuario" />
-        <mat-error>Obligatorio, mínimo 3 caracteres</mat-error>
+        <mat-error>Obligatorio, mínimo 3 caracteres y sin espacios</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
